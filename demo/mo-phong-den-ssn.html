@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>[MÔ PHỎNG] D-Office — Nhập văn bản đến qua mạng (Điện lực)</title>
+<style>
+  body { font: 14px "Segoe UI", Arial, sans-serif; margin: 0; background: #eef1f5; color: #1f2933; }
+  .bar { background: #1a3f8f; color: #fff; padding: 8px 14px; font-weight: 600; } .bar small { font-weight: normal; opacity: .85; }
+  .page { padding: 14px; } table.list { width: 100%; border-collapse: collapse; background: #fff; }
+  table.list th, table.list td { border: 1px solid #dde3ea; padding: 7px; text-align: left; } table.list th { background: #f4f6f9; }
+  .mask { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; }
+  .modal { position: fixed; inset: 30px 120px; background: #fff; border-radius: 10px; padding: 18px 24px; overflow: auto; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; } .full { grid-column: 1 / 3; }
+  .f label { display: block; margin-bottom: 6px; } .f input, .f textarea { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #ccd3db; border-radius: 6px; font: inherit; }
+  .ng-select { position: relative; } .ng-select-container { border: 1px solid #ccd3db; border-radius: 6px; padding: 9px 12px; cursor: pointer; background: #fff; min-height: 20px; }
+  .ng-dropdown-panel { background: #fff; border: 1px solid #ccd3db; max-height: 220px; overflow: auto; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+  .ng-option { padding: 8px 12px; cursor: pointer; } .ng-option:hover { background: #eef3fb; }
+  .btn { background: #4f46e5; color: #fff; border: 0; padding: 9px 20px; border-radius: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="bar">D-Office — <span id="acctName"></span> <small>(TRANG MÔ PHỎNG — tên sổ/loại văn bản SSN là giả định; thêm ?acct=cty để mô phỏng tài khoản Công ty)</small></div>
+<div class="page">
+  <h2 style="margin:0 0 10px;font-size:22px">Nhập văn bản đến qua mạng</h2>
+  <table class="list">
+    <thead><tr><th>Ký hiệu</th><th>Trích yếu</th><th>Ngày gửi</th><th>Hạn trả lời</th><th>Đơn vị gửi</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="msg" style="color:#2e7d32;margin-top:10px"></div>
+</div>
+<div class="mask" id="mask"><div class="modal">
+  <h3 style="color:#1e88e5;margin-top:0">Văn bản đến qua mạng</h3>
+  <div class="grid">
+    <div class="f"><label>Loại văn bản công tác *</label><div class="ng-select" role="combobox" id="ddCT"></div></div>
+    <div class="f"><label>Số văn bản *</label><div class="ng-select" role="combobox" id="ddSo"></div></div>
+    <div class="f"><label>Loại văn bản *</label><div class="ng-select" role="combobox" id="ddLoai"></div></div>
+    <div class="f"><label>Số đến</label><input id="soDen" readonly></div>
+    <div class="f"><label>Số/Ký hiệu</label><input id="kh"></div>
+    <div class="f"><label>Ngày văn bản</label><input id="ngayVB"></div>
+    <div class="f full"><label>Trích yếu</label><textarea id="ty" rows="2"></textarea></div>
+  </div>
+  <p style="text-align:right"><button class="btn" id="btnLuu">Lưu</button></p>
+</div></div>
+<script>
+function makeSelect(host, items, value, placeholder, onChange, opt = {}) {
+  host.innerHTML = '';
+  const box = document.createElement('div'); box.className = 'ng-select-container';
+  host.appendChild(box);
+  let cur = value || '';
+  const draw = () => { box.innerHTML = cur ? (opt.plain ? `<span>${cur}</span>` : `<span class="ng-value-label">${cur}</span>`) : `<span class="ng-placeholder">${placeholder || '---Chọn---'}</span>`; };
+  draw();
+  let panel = null;
+  box.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    if (panel) { panel.remove(); panel = null; return; }
+    const p = panel = document.createElement('div'); p.className = 'ng-dropdown-panel';
+    const r = host.getBoundingClientRect();
+    Object.assign(p.style, { position: 'fixed', left: r.left + 'px', top: (r.bottom + 2) + 'px', width: r.width + 'px', zIndex: 1000 });
+    const fill = () => items.forEach((t) => {
+      const o = document.createElement('div'); o.className = 'ng-option'; o.textContent = t;
+      o.addEventListener('mousedown', (ev) => { ev.preventDefault(); ev.stopPropagation(); cur = t; draw(); p.remove(); panel = null; onChange && onChange(t); });
+      p.appendChild(o);
+    });
+    if (opt.lazy) { p.innerHTML = '<div style="padding:8px;color:#888">Đang tải…</div>'; setTimeout(() => { p.innerHTML = ''; fill(); }, opt.lazy); } else fill();
+    document.body.appendChild(p);
+  });
+  return { get: () => cur };
+}
+
+const SSN = new URLSearchParams(location.search).get('acct') !== 'cty';
+document.getElementById('acctName').textContent = SSN ? 'tài khoản Văn thư Điện lực Ninh Hòa' : 'tài khoản Văn thư Công ty';
+const CT = ['1.Công tác chuyên môn', '2.Công tác Đảng', '3.Công tác công đoàn'];
+const SO = SSN ? ['Sổ công văn đến SSN', 'Sổ công văn đến công đoàn SSN', 'Sổ văn bản đến Đảng SSN'] : ['Số công văn đến công ty', 'Sổ văn bản đến Công đoàn công ty'];
+const LOAI = SSN ? ['Công văn', 'Công văn SSN', 'CĐ Công văn SSN', 'Quyết định SSN', 'Thông báo SSN'] : ['Công văn', 'Quyết định', 'Thông báo', 'Công văn ĐU', 'Công văn CĐ'];
+const ROWS = [
+  { kh: '5744/KHPC-KT', ty: 'V/v tăng cường kiểm tra lưới điện dịp Tết', ng: '09/12/2026', han: '15/12/2026', dv: 'Công ty CP Điện lực Khánh Hòa' },
+  { kh: '812/QĐ-KHPC', ty: 'Quyết định giao kế hoạch SCL năm 2027', ng: '09/12/2026', han: '', dv: 'Công ty CP Điện lực Khánh Hòa' },
+  { kh: '45/CĐKHPC', ty: 'V/v tổ chức Hội thao chào mừng ngày thành lập Công đoàn', ng: '10/12/2026', han: '', dv: 'Công đoàn Công ty CP Điện lực Khánh Hòa' },
+  { kh: '128/CĐĐVN-TC', ty: 'V/v hướng dẫn đại hội công đoàn cơ sở', ng: '10/12/2026', han: '', dv: 'Công đoàn Điện lực Việt Nam' },
+  { kh: '46/CĐKHPC', ty: 'V/v tổ chức Hội thao chào mừng ngày thành lập Công đoàn Việt Nam', ng: '17/12/2026', han: '', dv: 'Công ty CP Điện lực Khánh Hòa' },
+  { kh: '12/CĐ-EVNCPC', ty: 'V/v chủ động ứng phó bão số 15', ng: '17/12/2026', han: '', dv: 'Tổng công ty Điện lực miền Trung' },
+  { kh: '3748/EVNCPC-KH', ty: 'V/v báo cáo số liệu kinh doanh', ng: '09/12/2026', han: '20/12/2026', dv: 'Tổng công ty Điện lực miền Trung' },
+];
+const $ = (id) => document.getElementById(id);
+let cur = 0, soSel, loaiSel;
+ROWS.forEach((r, i) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><a style="color:#1565c0;cursor:pointer">${r.kh}</a></td><td>${r.ty}</td><td>${r.ng}</td><td>${r.han}</td><td>${r.dv}</td>`;
+  tr.querySelector('a').onclick = () => open(i); $('rows').appendChild(tr);
+});
+function open(i) {
+  cur = i; const r = ROWS[i];
+  makeSelect($('ddCT'), CT, CT[0], '---Chọn---');
+  soSel = makeSelect($('ddSo'), SO, '', '---Chọn sổ văn bản---', () => { loaiSel = makeSelect($('ddLoai'), LOAI, '', '---Chọn loại---', () => { $('soDen').value = '1' + (100 + cur); }); });
+  loaiSel = makeSelect($('ddLoai'), [], '', '---Chọn loại---');
+  $('kh').value = r.kh; $('ty').value = r.ty; $('ngayVB').value = r.ng; $('soDen').value = '';
+  $('mask').style.display = 'block';
+}
+$('btnLuu').onclick = () => { $('mask').style.display = 'none'; $('msg').textContent = 'Đã lưu (mô phỏng)'; };
+</script>
+</body>
+</html>

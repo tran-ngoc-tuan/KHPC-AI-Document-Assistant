@@ -1,0 +1,16 @@
+# Bản đóng gói để phát hành (tạo lại được từ mã nguồn)
+Claude outputs/
+*.zip
+
+# Khóa đóng gói extension, biến môi trường
+*.pem
+*.crx
+.env
+.env.*
+
+# Hệ điều hành / trình soạn thảo
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.claude/settings.local.json

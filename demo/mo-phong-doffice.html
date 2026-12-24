@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>[MÔ PHỎNG] D-Office — Văn bản đến qua mạng</title>
+<style>
+  body { font: 13px Arial, sans-serif; margin: 0; background: #eef1f5; }
+  .bar { background: #b71c1c; color: #fff; padding: 8px 14px; font-weight: bold; }
+  .bar small { font-weight: normal; opacity: .85; }
+  .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; }
+  .box { background: #fff; border: 1px solid #cfd6de; border-radius: 4px; padding: 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 4px; vertical-align: top; }
+  td.l { width: 34%; color: #333; }
+  input, select, textarea { width: 100%; box-sizing: border-box; padding: 4px; font: inherit; }
+  .btn { background: #1565c0; color: #fff; border: 0; padding: 7px 18px; border-radius: 3px; cursor: pointer; }
+  iframe { width: 100%; height: 640px; border: 1px solid #ccc; }
+  #saved { color: #2e7d32; margin-left: 10px; }
+</style>
+</head>
+<body>
+<div class="bar">D-Office — Văn bản đến qua mạng <small>(TRANG MÔ PHỎNG để thử extension, không phải hệ thống thật)</small></div>
+<div class="wrap">
+  <div class="box">
+    <b>Nội dung văn bản</b>
+    <iframe id="viewer" src="van-ban-mau.pdf" title="Văn bản"></iframe>
+  </div>
+  <div class="box">
+    <b>Thông tin vào sổ</b>
+    <table>
+      <tr><td class="l">Loại văn bản công tác</td><td><select id="ddlLoaiCongTac">
+        <option value="">-- Chọn --</option><option value="1">1.Công tác chuyên môn</option><option value="2">2.Công tác Đảng</option></select></td></tr>
+      <tr><td class="l">Số văn bản</td><td><select id="ddlSoVanBan">
+        <option value="">-- Chọn --</option><option value="10">Số công văn đến công ty</option><option value="11">Số công văn đến Đảng ủy</option><option value="12">Số công văn đến Công đoàn</option></select></td></tr>
+      <tr><td class="l">Loại văn bản</td><td><select id="ddlLoaiVanBan">
+        <option value="">-- Chọn --</option><option value="CV">Công văn</option><option value="QD">Quyết định</option><option value="TB">Thông báo</option><option value="TTr">Tờ trình</option><option value="KH">Kế hoạch</option><option value="BC">Báo cáo</option><option value="GM">Giấy mời</option></select></td></tr>
+      <tr><td class="l">Số đến</td><td><input id="txtSoDen" readonly placeholder="Tự sinh theo loại văn bản"></td></tr>
+      <tr><td class="l">Số/Ký hiệu</td><td><input id="txtSoKyHieu"></td></tr>
+      <tr><td class="l">Ngày văn bản</td><td><input id="txtNgayVanBan" placeholder="dd/mm/yyyy"></td></tr>
+      <tr><td class="l">Ngày đến</td><td><input id="txtNgayDen" placeholder="dd/mm/yyyy"></td></tr>
+      <tr><td class="l">Cơ quan ban hành</td><td><input name="CoQuanBanHanh"></td></tr>
+      <tr><td class="l">Người ký</td><td><input id="txtNguoiKy"></td></tr>
+      <tr><td class="l">Chức vụ</td><td><input id="txtChucVu"></td></tr>
+      <tr><td class="l">Trích yếu</td><td><textarea id="txtTrichYeu" rows="3"></textarea></td></tr>
+      <tr><td class="l">Độ khẩn</td><td><select id="ddlDoKhan"><option>Thường</option><option>Khẩn</option><option>Thượng khẩn</option><option>Hỏa tốc</option></select></td></tr>
+      <tr><td class="l">Độ mật</td><td><select id="ddlDoMat"><option>Thường</option><option>Mật</option><option>Tối mật</option><option>Tuyệt mật</option></select></td></tr>
+      <tr><td class="l">Hạn xử lý</td><td><input id="txtHanXuLy" placeholder="dd/mm/yyyy"></td></tr>
+      <tr><td class="l">Số trang</td><td><input id="txtSoTrang"></td></tr>
+    </table>
+    <p><button class="btn" id="btnLuu">Lưu</button><span id="saved"></span></p>
+  </div>
+</div>
+<script>
+  // Mô phỏng D-Office tự sinh Số đến khi chọn Loại văn bản
+  const counters = { CV: 1532, QD: 211, TB: 340, TTr: 95, KH: 77, BC: 402, GM: 158 };
+  document.getElementById('ddlLoaiVanBan').addEventListener('change', (e) => {
+    const v = e.target.value;
+    setTimeout(() => { document.getElementById('txtSoDen').value = v ? String(counters[v] + 1) : ''; }, 300);
+  });
+  document.getElementById('btnLuu').onclick = () => { document.getElementById('saved').textContent = 'Đã lưu (mô phỏng) ✓'; };
+</script>
+</body>
+</html>

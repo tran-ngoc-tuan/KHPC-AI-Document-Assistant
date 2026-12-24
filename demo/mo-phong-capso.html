@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>[MÔ PHỎNG] D-Office — Cấp số văn bản đi</title>
+<style>
+  body { font: 14px "Segoe UI", Arial, sans-serif; margin: 0; background: #eef1f5; color: #1f2933; }
+  .bar { background: #1a3f8f; color: #fff; padding: 8px 14px; font-weight: 600; }
+  .bar small { font-weight: normal; opacity: .85; }
+  .page { padding: 14px; }
+  table.list { width: 100%; border-collapse: collapse; background: #fff; }
+  table.list th, table.list td { border: 1px solid #dde3ea; padding: 7px; text-align: left; }
+  table.list th { background: #f4f6f9; }
+  a { color: #1565c0; cursor: pointer; }
+  .mask { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; }
+  .modal { position: fixed; inset: 20px 30px; background: #fff; border-radius: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 0; overflow: hidden; }
+  .left { padding: 14px; border-right: 1px solid #eee; display: flex; flex-direction: column; }
+  .left h3 { color: #1e88e5; text-align: center; margin: 4px 0 14px; font-size: 18px; }
+  .left iframe { flex: 1; border: 1px solid #ccc; width: 100%; }
+  .right { padding: 14px 20px; overflow: auto; position: relative; }
+  .head { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-bottom: 16px; }
+  .head .ng-select { width: 230px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
+  .full { grid-column: 1 / 3; }
+  .f label { display: block; margin-bottom: 6px; }
+  .f input, .f textarea { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #ccd3db; border-radius: 6px; font: inherit; }
+  .ro { background: #f1f3f6; padding: 9px 12px; border-radius: 4px; }
+  .ng-select { position: relative; }
+  .ng-select-container { border: 1px solid #ccd3db; border-radius: 6px; padding: 9px 12px; cursor: pointer; background: #fff; min-height: 20px; }
+  .ng-select-container::after { content: '▾'; position: absolute; right: 12px; top: 9px; color: #666; }
+  .ng-placeholder { color: #555; }
+  .ng-dropdown-panel { position: absolute; left: 0; right: 0; top: 100%; background: #fff; border: 1px solid #ccd3db; z-index: 10; max-height: 220px; overflow: auto; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+  .ng-option { padding: 8px 12px; cursor: pointer; }
+  .ng-option:hover { background: #eef3fb; }
+  .foot { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 18px; }
+  .btn { background: #4f46e5; color: #fff; border: 0; padding: 9px 20px; border-radius: 6px; cursor: pointer; font: 600 14px inherit; }
+  .btn-x { background: none; border: 0; color: #c62828; cursor: pointer; }
+  #msg { color: #2e7d32; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="bar">D-Office — Văn bản đi chờ cấp số <small>(TRANG MÔ PHỎNG để thử extension, không phải hệ thống thật — văn bản mẫu hư cấu)</small></div>
+<div class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <h2 style="margin:0;font-size:22px">Danh sách văn bản chờ cấp số</h2>
+    <button id="btnReload" title="Làm mới" style="border:1px solid #ccd3db;background:#fff;border-radius:50%;width:38px;height:38px;cursor:pointer">⟳</button>
+  </div>
+  <table class="list">
+    <thead><tr><th>Phòng/Ban trình</th><th>Trích yếu nội dung</th><th>Người trình</th><th>Lãnh đạo ký</th><th>Nơi nhận</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="msg"></div>
+</div>
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="left">
+      <h3>Chi tiết văn bản cấp số</h3>
+      <div>File VB: <a id="fileLink" target="_blank"></a></div>
+      <iframe id="viewer" title="Văn bản"></iframe>
+    </div>
+    <div class="right">
+      <div class="head">
+        <div class="ng-select" id="ddCongTac"></div>
+        <div class="ng-select" id="ddDongDau" style="width:130px"></div>
+        <button class="btn-x" id="btnClose" title="Đóng">✕</button>
+      </div>
+      <div class="grid">
+        <div class="f"><label>Số văn bản <span style="color:red">*</span></label><div class="ng-select" id="ddSo"></div></div>
+        <div class="f" id="loaiWrap"><label>Loại văn bản <span style="color:red">*</span></label><div class="ng-select" id="ddLoai"></div></div>
+        <div class="f"><label>Số đi</label><input id="soDi" value="0"></div>
+        <div class="f"><label>Ngày gửi <span style="color:red">*</span></label><input id="ngayGui"></div>
+        <div class="f"><label>Số ký hiệu <span style="color:red">*</span></label><input id="soKH" value="00"></div>
+        <div class="f"><label>Ngày văn bản <span style="color:red">*</span></label><input id="ngayVB"></div>
+        <div class="f"><label>Độ mật <span style="color:red">*</span></label><div class="ng-select" id="ddMat"></div></div>
+        <div class="f"><label>Độ khẩn <span style="color:red">*</span></label><div class="ng-select" id="ddKhan"></div></div>
+        <div class="f full"><label>Trích yếu nội dung <span style="color:red">*</span></label><textarea id="trichYeu" rows="3"></textarea></div>
+        <div class="f full"><label>Lãnh đạo ký</label><div class="ro" id="ldk"></div></div>
+        <div class="f full"><label>Người duyệt</label><div class="ro">Lãnh đạo Ban/Phòng duyệt: Phòng Kỹ thuật</div></div>
+      </div>
+      <div class="foot">
+        <label><input type="checkbox"> Xác nhận gửi đơn vị</label>
+        <button class="btn" id="btnCapSo">Cấp số</button>
+        <button class="btn-x">Trả lại</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// ---- ô chọn kiểu ng-select ----
+// opt.lazy: danh sách nạp chậm từ máy chủ (ms); opt.plain: hiển thị giá trị không có lớp ng-value-label
+// danh sách hiện ở cuối trang (appendTo body) như nhiều ô chọn thật
+function makeSelect(host, items, value, placeholder, onChange, opt = {}) {
+  host.innerHTML = '';
+  const box = document.createElement('div'); box.className = 'ng-select-container';
+  host.appendChild(box);
+  let cur = value || '';
+  const draw = () => { box.innerHTML = cur ? (opt.plain ? `<span>${cur}</span>` : `<span class="ng-value-label">${cur}</span>`) : `<span class="ng-placeholder">${placeholder || '---Chọn---'}</span>`; };
+  draw();
+  let panel = null;
+  box.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    if (panel) { panel.remove(); panel = null; return; }
+    const p = panel = document.createElement('div'); p.className = 'ng-dropdown-panel';
+    const r = host.getBoundingClientRect();
+    Object.assign(p.style, { position: 'fixed', left: r.left + 'px', top: (r.bottom + 2) + 'px', width: r.width + 'px', zIndex: 1000 });
+    const fill = () => items.forEach((t) => {
+      const o = document.createElement('div'); o.className = 'ng-option'; o.textContent = t;
+      o.addEventListener('mousedown', (ev) => { ev.preventDefault(); ev.stopPropagation(); cur = t; draw(); p.remove(); panel = null; onChange && onChange(t); });
+      p.appendChild(o);
+    });
+    if (opt.lazy) { p.innerHTML = '<div style="padding:8px;color:#888">Đang tải…</div>'; setTimeout(() => { p.innerHTML = ''; fill(); }, opt.lazy); } else fill();
+    document.body.appendChild(p);
+  });
+  return { get: () => cur };
+}
+// ---- danh mục theo ảnh chụp D-Office KHPC ----
+const CONGTAC = ['1.Công tác chuyên môn', '2.Công tác đảng', '3.Công tác Công đoàn', '5.Công đoàn Cơ quan', '6.Đoàn thanh niên'];
+const SO = { '1.Công tác chuyên môn': ['Số công văn đi HĐQT', 'Sổ công văn đi Công ty', 'Sổ Quyết định Công ty', 'Sổ Công văn đi HĐQT', 'Sổ Công văn đi BKS'],
+  '2.Công tác đảng': ['Sổ công văn đi Đảng ủy'], '3.Công tác Công đoàn': ['Sổ công văn đi Công đoàn'], '5.Công đoàn Cơ quan': ['Sổ công văn đi CĐCQ'], '6.Đoàn thanh niên': ['Sổ công văn đi Đoàn TN'] };
+const CTY = ['Công Văn', 'Kế hoạch', 'Quy chế', 'Hướng dẫn', 'Quy định', 'Quyết định', 'Thông báo', 'Báo cáo', 'Giấy Mời công tác chuyên môn', 'Nghị quyết', 'Tờ trình', 'Chương trình', 'Giấy ủy quyền', 'Công điện', 'Biên bản'];
+const LOAI = { 'Số công văn đi HĐQT': ['Công văn HĐQT', 'Quyết định HĐQT', 'Nghị quyết HĐQT'], 'Sổ công văn đi Công ty': CTY,
+  'Sổ Quyết định Công ty': ['Quyết định', 'Giấy Mời công tác chuyên môn'],
+  'Sổ Công văn đi HĐQT': ['Công Văn', 'Quyết định', 'Giấy Mời công tác chuyên môn', 'Thông báo', 'Báo cáo', 'Nghị quyết', 'Tờ trình', 'Chương trình', 'Giấy ủy quyền', 'Công điện', 'Công văn BKS', 'Tờ trình BKS', 'Chương trình BKS', 'Kế hoạch BKS', 'Kế hoạch', 'Quy chế', 'Quy định', 'Hướng dẫn', 'Công văn HĐQT', 'Quyết định HĐQT', 'Nghị quyết HĐQT', 'Biên bản', 'Báo cáo BKS'],
+  'Sổ Công văn đi BKS': ['Công văn BKS', 'Tờ trình BKS', 'Chương trình BKS', 'Kế hoạch BKS', 'Báo cáo BKS'],
+  'Sổ công văn đi Đảng ủy': ['Công văn ĐU', 'Thông báo ĐU', 'Báo cáo ĐU'], 'Sổ công văn đi Công đoàn': ['Công văn CĐ'], 'Sổ công văn đi CĐCQ': ['Công văn CĐ'], 'Sổ công văn đi Đoàn TN': ['Công văn ĐTN'] };
+const NEXT = { 'Số công văn đi HĐQT': 2, 'Sổ công văn đi Công ty': 5744, 'Sổ Quyết định Công ty': 812, 'Sổ Công văn đi HĐQT': 277, 'Sổ Công văn đi BKS': 15 };
+const ABBR = { 'Thông báo': 'TB-KHPC', 'Quyết định': 'QĐ-KHPC', 'Quyết định HĐQT': 'QĐ-HĐQT', 'Nghị quyết HĐQT': 'NQ-HĐQT', 'Công văn HĐQT': 'HĐQT-KHPC', 'Công văn SSN': 'ĐLNH-KT', 'Tờ trình': 'TTr-KHPC', 'Kế hoạch': 'KH-KHPC', 'Báo cáo': 'BC-KHPC' };
+// acct: 'cty' = tài khoản văn thư Công ty; 'ssn' = tài khoản văn thư đơn vị trực thuộc (sổ/loại có "SSN")
+const DOCS = [
+  { file: 'thong-bao-mau.pdf', fname: 'KHPC-TBKL-10T năm 2026 7-12.pdf', loai: 'Thông báo', ty: 'Thông báo kết luận cuộc họp phân tích tình hình sự cố 10 tháng đầu năm 2026', ldk: 'Nguyễn Văn An', phong: 'Phòng Kỹ thuật', nt: 'Nguyễn Văn Tư', nn: 'DVTN: Điện lực Ninh Hòa…' },
+  { file: 'quyet-dinh-tgd-mau.pdf', fname: 'QD phe duyet PA thi nghiem TI 131.pdf', loai: 'Quyết định', ty: 'Quyết định phê duyệt phương án thí nghiệm TI 131 tại TBA 110kV Nha Trang', ldk: 'Đặng Văn Hùng', phong: 'Phòng Kỹ thuật', nt: 'Đào Văn Khánh', nn: 'BPNB: KT,DD,KH,AT' },
+  { file: 'ke-hoach-mau.pdf', fname: 'KH kiem tra Tet 2027.pdf', loai: 'Công Văn', ty: 'Kế hoạch kiểm tra an toàn lưới điện dịp Tết Nguyên đán 2027', ldk: 'Nguyễn Văn An', phong: 'Phòng An toàn', nt: 'Đỗ Văn Chiến', nn: 'DVTN: các Điện lực' },
+  { file: 'to-trinh-mau.pdf', fname: 'TTr KHPC trinh HDQT KH SXKD 2027.pdf', loai: 'Tờ trình', ty: 'Tờ trình phê duyệt kế hoạch sản xuất kinh doanh năm 2027', ldk: 'Đặng Văn Hùng', phong: 'Phòng Kế hoạch', nt: 'Nguyễn Phúc Thọ', nn: 'BPNB: HĐQT' },
+  { file: 'quyet-dinh-hdqt-mau.pdf', fname: 'QD-HDQT quy che quan tri.pdf', loai: 'Quyết định', ty: '', ldk: 'Trần Văn Bình', phong: 'Thư ký HĐQT', nt: 'Lê Văn Năm', nn: 'BPNB: PTGDKD,PTGDDT' },
+  { file: 'cong-van-hdqt-mau.pdf', fname: 'CV HDQT gui TGD tai lieu hop.pdf', loai: 'Công Văn', ty: 'V/v chuẩn bị tài liệu họp Hội đồng quản trị quý IV/2026', ldk: 'Trần Văn Bình', phong: 'Thư ký HĐQT', nt: 'Lê Văn Năm', nn: 'BPNB: TGD' },
+  { file: 'cong-van-dang-uy-mau.pdf', fname: 'CV-DU sinh hoat chi bo quy IV.pdf', loai: 'Công Văn', ty: 'V/v tổ chức sinh hoạt chi bộ chuyên đề quý IV/2026', ldk: 'Lê Thị Cúc', phong: 'Văn phòng Đảng ủy', nt: 'Võ Thị Sáu', nn: 'Các chi bộ trực thuộc' },
+  { file: 'cong-van-dien-luc-mau.pdf', fname: 'CV DLNH SCL thang 12.pdf', loai: 'Công Văn', ty: 'V/v tập trung tăng cường triển khai công tác SCL tháng 12/2026', ldk: 'Phạm Văn Minh', phong: 'Điện lực Ninh Hòa - Tổ KT', nt: 'Nguyễn Phúc Thọ', nn: 'Các Đội QLĐ', acct: 'ssn' },
+];
+// tài khoản đơn vị trực thuộc (MÔ PHỎNG — tên sổ/loại thật trên D-Office có thể khác)
+const SO_SSN = ['Sổ công văn đi SSN', 'Sổ Quyết định SSN'];
+const LOAI_SSN = { 'Sổ công văn đi SSN': ['Công văn SSN', 'Kế hoạch SSN', 'Thông báo SSN', 'Báo cáo SSN', 'Quyết định SSN', 'Tờ trình SSN', 'Giấy mời SSN', 'Biên bản SSN'], 'Sổ Quyết định SSN': ['Quyết định SSN'] };
+const today = new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const $ = (id) => document.getElementById(id);
+DOCS.forEach((d, i) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${d.phong}</td><td><span class="ty">${d.ty || '(chưa nhập trích yếu) ' + d.fname}</span><div class="st" style="color:#2e7d32"></div></td><td>${d.nt}</td><td>[08/12/2026 17:40]</td><td style="color:#ef6c00">${d.nn}<br>•••</td>`;
+  tr.querySelector('.ty').style.cursor = 'pointer';
+  tr.querySelector('.ty').onclick = () => openDoc(i);
+  $('rows').appendChild(tr);
+});
+let curDoc = 0, soSel;
+const acct = () => DOCS[curDoc].acct || 'cty';
+function drawLoai(so, value) {
+  // D-Office vẽ lại ô Loại văn bản khi đổi sổ
+  const old = $('ddLoai'); const n = document.createElement('div'); n.className = 'ng-select'; n.id = 'ddLoai'; old.replaceWith(n);
+  makeSelect(n, (acct() === 'ssn' ? LOAI_SSN[so] : LOAI[so]) || (acct() === 'ssn' ? [] : CTY), value, '---Chọn loại văn bản---', (v) => {
+    const ab = ABBR[v] || 'KHPC-VTCNTT';
+    $('soKH').value = /^KHPC/.test(ab) ? `${$('soDi').value}/${ab}` : `${$('soDi').value}/${ab}`;
+  });
+}
+function drawSo(ct) {
+  soSel = makeSelect($('ddSo'), (acct() === 'ssn' && ct === CONGTAC[0] ? SO_SSN : SO[ct]) || [], '', '---Chọn sổ văn bản---', (so) => {
+    setTimeout(() => { $('soDi').value = String(NEXT[so] || 101); $('soKH').value = `${NEXT[so] || 1}/KHPC-HĐQT`; drawLoai(so, ''); }, 400);
+  }, { lazy: 2500 });
+}
+function openDoc(i) {
+  curDoc = i; const d = DOCS[i];
+  $('fileLink').textContent = d.fname; $('fileLink').href = d.file; $('viewer').src = d.file;
+  // chọn (kể cả chọn lại) Loại công tác → D-Office nạp lại danh sách sổ sau 3 giây
+  makeSelect($('ddCongTac'), CONGTAC, CONGTAC[0], '', (ct) => { $('ddSo').innerHTML = ''; setTimeout(() => { drawSo(ct); drawLoai('', ''); }, 3000); }, { plain: true });
+  makeSelect($('ddDongDau'), ['Đóng dấu', 'Không đóng dấu'], 'Đóng dấu');
+  drawSo(CONGTAC[0]); drawLoai('', d.loai);
+  makeSelect($('ddMat'), ['Bình thường', 'Mật', 'Tối mật'], 'Bình thường');
+  makeSelect($('ddKhan'), ['Bình thường', 'Khẩn', 'Thượng khẩn', 'Hỏa tốc'], 'Bình thường');
+  $('soDi').value = '0'; $('soKH').value = '00'; $('ngayGui').value = today; $('ngayVB').value = today;
+  $('trichYeu').value = d.ty; $('ldk').textContent = d.ldk;
+  $('mask').style.display = 'block';
+}
+$('btnReload').onclick = () => { $('msg').textContent += ' (đã làm mới danh sách)'; };
+$('btnClose').onclick = () => { $('mask').style.display = 'none'; };
+$('btnCapSo').onclick = () => {
+  const so = soSel.get(); const loai = document.querySelector('#ddLoai .ng-value-label');
+  if (!so || !loai) { alert('Chưa chọn Sổ văn bản / Loại văn bản'); return; }
+  $('mask').style.display = 'none';
+  document.querySelectorAll('#rows tr')[curDoc].querySelector('.st').textContent = `✓ Đã cấp số ${$('soKH').value} (mô phỏng)`;
+  $('msg').textContent = `Cấp số thành công: ${$('soKH').value} — ${so} / ${loai.textContent}`;
+};
+</script>
+</body>
+</html>

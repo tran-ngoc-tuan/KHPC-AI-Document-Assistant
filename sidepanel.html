@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>KHPC AI Document Assistant</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon32.png" alt="">
+    <div>
+      <div class="app">KHPC AI Document Assistant</div>
+      <div class="sub">Hỗ trợ vào sổ văn bản đến — D-Office</div>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab active" data-tab="work">Xử lý văn bản</button>
+    <button class="tab" data-tab="config">Cấu hình</button>
+  </nav>
+
+  <!-- ============ TAB XỬ LÝ ============ -->
+  <section id="tab-work" class="pane active">
+    <div class="steps">
+      <div class="step" id="st1"><span>1</span>Đọc văn bản</div>
+      <div class="step" id="st2"><span>2</span>Phân tích</div>
+      <div class="step" id="st3"><span>3</span>Điền D-Office</div>
+      <div class="step" id="st4"><span>4</span>Kiểm tra &amp; Lưu</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <button id="btnRead" class="primary">① Đọc văn bản đang mở</button>
+        <button id="btnAll" class="accent" title="Đọc → Phân tích → Điền liên tục">⚡ Làm tất cả</button>
+      </div>
+      <div id="readInfo" class="muted"></div>
+      <details id="srcBox">
+        <summary>Xem / sửa nội dung đã đọc</summary>
+        <textarea id="srcText" rows="8" placeholder="Nội dung văn bản sẽ hiện ở đây. Có thể dán nội dung vào nếu extension không đọc được."></textarea>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <button id="btnAnalyze" class="primary">② Phân tích</button>
+        <label class="inline"><input type="checkbox" id="useRules"> Không dùng AI</label>
+      </div>
+      <div id="anaInfo" class="muted"></div>
+      <table id="resultTable" class="hidden">
+        <thead><tr><th>Trường</th><th>Giá trị đề xuất (sửa được)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="summaryBox" class="hidden">
+        <h4>Tóm tắt cho lãnh đạo</h4>
+        <div id="summary" class="summary"></div>
+        <button id="btnCopySum" class="small">Sao chép tóm tắt</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <button id="btnFill" class="primary" disabled>③ Điền vào form D-Office</button>
+      <div id="fillInfo" class="muted"></div>
+      <div id="saveNote" class="hidden"></div>
+      <ul id="fillList"></ul>
+      <div class="notice">
+        <b>④ Kiểm tra:</b> các ô viền <span class="hl">vàng</span> do AI điền, viền <span class="hl-red">đỏ nét đứt</span> là không điền được.
+        Văn thư đối chiếu với văn bản gốc, chỉnh sửa nếu cần rồi <b>tự nhấn nút Lưu</b> trên D-Office.
+        Extension không bao giờ tự Lưu, tự trình hay chuyển xử lý.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <button id="btnDiag" class="small">🛠 Lấy thông tin chẩn đoán</button>
+        <span class="muted">Dùng khi extension điền chưa đúng</span>
+      </div>
+      <div id="diagInfo" class="muted"></div>
+      <textarea id="diagText" class="hidden" rows="6" readonly></textarea>
+      <div class="muted">Thông tin gồm: cấu trúc các ô trên form và khoảng 1.200 ký tự đầu của văn bản đang đọc. Không gồm mật khẩu hay cookie.</div>
+    </div>
+  </section>
+
+  <!-- ============ TAB CẤU HÌNH ============ -->
+  <section id="tab-config" class="pane">
+    <div class="card">
+      <h3>Máy chủ AI (không bắt buộc)</h3>
+      <p class="muted">Mặc định Extension tự phân tích nội dung văn bản mà không cần AI. Chỉ cấu hình phần này nếu Công ty có máy chủ AI và anh muốn có thêm tóm tắt chi tiết.</p>
+      <label>Loại máy chủ
+        <select id="cfgProvider">
+          <option value="openai">Chuẩn OpenAI (máy chủ AI nội bộ / vLLM / Ollama / Azure / OpenAI / Gemini…)</option>
+          <option value="anthropic">Chuẩn Anthropic (qua cổng AI nội bộ)</option>
+        </select>
+      </label>
+      <label>Địa chỉ (endpoint)
+        <input id="cfgEndpoint" placeholder="VD: http://10.x.x.x:8000/v1 hoặc http://ai.khpc.local:8000/v1">
+        <small class="muted">🔒 Chỉ chấp nhận máy chủ AI trong mạng nội bộ KHPC. Máy chủ AI trên Internet (OpenAI, Claude, Gemini…) bị chặn để chống lộ lọt văn bản.</small>
+      </label>
+      <label>Tên mô hình (model)
+        <input id="cfgModel" placeholder="VD: qwen2.5-14b-instruct">
+      </label>
+      <label>Khóa API (nếu có)
+        <input id="cfgKey" type="password" autocomplete="off">
+      </label>
+      <div class="grid2">
+        <label>Kiểu xác thực
+          <select id="cfgAuth"><option value="bearer">Authorization: Bearer</option><option value="api-key">api-key (Azure)</option></select>
+        </label>
+        <label>Thời gian chờ (giây)
+          <input id="cfgTimeout" type="number" min="10" max="600">
+        </label>
+      </div>
+      <label class="inline"><input type="checkbox" id="cfgJson"> Bật response_format JSON (nếu máy chủ hỗ trợ)</label>
+      <label class="inline"><input type="checkbox" id="cfgImages"> Văn bản scan (không có lớp chữ): gửi ảnh 2 trang đầu cho máy chủ AI nội bộ đọc (mặc định tắt)</label>
+      <div class="row">
+        <button id="btnTestAI" class="small">Thử kết nối AI</button>
+        <span id="testAIInfo" class="muted"></span>
+      </div>
+      <p class="warn">Lưu ý bảo mật: văn bản đến sẽ được gửi tới máy chủ AI đã cấu hình. Chỉ dùng máy chủ AI được Công ty cho phép; không dùng dịch vụ công cộng cho văn bản mật.</p>
+    </div>
+
+    <div class="card">
+      <h3>Các ô trên form D-Office</h3>
+      <p class="muted">Extension <b>tự tìm ô theo tên nhãn</b> trên form Văn bản đến qua mạng — thường không cần làm gì. Chỉ khi một ô bị nhận sai mới cần bấm <b>Chọn ô</b> rồi bấm vào đúng ô trên trang.</p>
+      <div class="row">
+        <button id="btnHighlight" class="small">Tô sáng các ô tìm thấy</button>
+        <label class="inline"><input type="checkbox" id="cfgOverwrite"> Cho phép ghi đè ô đã có dữ liệu</label>
+      </div>
+      <div id="fieldsCfg"></div>
+      <div class="row">
+        <button id="btnAddField" class="small">+ Thêm trường</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Phân phối văn bản — chọn lãnh đạo Chủ trì</h3>
+      <p class="muted"><b>Cơ quan Công ty</b> (danh sách có TGĐ/PTGĐ): AI đọc văn bản, xác định lĩnh vực rồi chọn lãnh đạo <b>chủ trì lĩnh vực</b> theo
+      <i>Quy định phân công nhiệm vụ trong Ban TGĐ, KTT</i> (hiệu lực 01/9/2026) — đã cài sẵn, chỉ đổi khi cần. Văn bản Đảng, HĐQT, kính gửi Người đại diện phần vốn → <b>CTHĐQT</b>; văn bản chung chung (không rõ lĩnh vực, nhiều lĩnh vực) → <b>TGĐ</b>.<br>
+      <b>Điện lực / Xí nghiệp / Trung tâm</b>: luôn chọn người đứng đầu <b>TĐL / TXN / TTT</b>; khuyết cấp trưởng → <b>PTPT</b> (người phụ trách), không có thì cấp phó đầu tiên trong danh sách.</p>
+      <div id="ppInfo" class="muted"></div>
+      <table id="ppTable"><thead><tr><th>Lĩnh vực</th><th>Chủ trì (cấp Công ty)</th><th>Đã học</th></tr></thead><tbody></tbody></table>
+      <label style="display:block;margin-top:8px">Người phụ trách đơn vị khuyết cấp trưởng (VD Điện lực Cam Lâm)
+        <select id="ppPhuTrach"><option value="">(mặc định: cấp phó đầu tiên trong danh sách)</option></select></label>
+      <div class="row" style="margin-top:6px">
+        <button id="btnPPSave" class="small">Lưu phân công</button>
+        <button id="btnPPClear" class="small danger">Xóa phần đã học</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <button id="btnSave" class="primary">Lưu cấu hình</button>
+        <button id="btnExport" class="small">Xuất cấu hình (.json)</button>
+        <label class="small filebtn">Nhập cấu hình<input id="fileImport" type="file" accept=".json" hidden></label>
+        <button id="btnReset" class="small danger">Khôi phục mặc định</button>
+      </div>
+      <label class="inline"><input type="checkbox" id="exportKey"> Xuất kèm khóa API (không khuyến nghị)</label>
+      <div id="saveInfo" class="muted"></div>
+    </div>
+  </section>
+
+  <footer>Phòng VTCNTT — Công ty CP Điện lực Khánh Hòa · v<span id="ver"></span></footer>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
