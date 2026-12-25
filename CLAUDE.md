@@ -78,7 +78,7 @@ Dữ liệu lưu trong `chrome.storage.local`: `khpc_ai_doc_settings` (cấu hì
 - Số ký hiệu được xét trước tiên: `…/CĐKHPC`, `…/CĐĐMT` là Công đoàn; `…/CĐ-EVNCPC` là **Công điện** (chuyên môn); `…/ĐU` là Đảng.
 - Đã có số ký hiệu thì **không dò nội dung** để xác định Đảng/Công đoàn.
 - Cấp số: đơn vị ban hành xác định theo khối chữ ký, tên đơn vị đầu văn bản và ký hiệu, không theo nội dung.
-- Phân phối ở cấp Công ty: nơi gửi bên ngoài → TGĐ (Đảng → CTHĐQT); nội bộ (Điện lực/Xí nghiệp/Trung tâm gửi, xem `senderKind`) kính gửi đúng một phòng → phòng đó, còn lại theo lĩnh vực. Id phòng trong `PHONG_BAN` (`linhvuc.js`) và `DEPT_ROW` (`leaders-dom.js`) phải khớp nhau. Ở đơn vị: Điện lực/Xí nghiệp/Trung tâm chọn người đứng đầu.
+- Phân phối ở cấp Công ty: nơi gửi bên ngoài → TGĐ (Đảng, kính gửi HĐQT → CTHĐQT); nội bộ (Điện lực/Xí nghiệp/Trung tâm gửi, xem `senderKind`) kính gửi đúng một phòng → phòng đó, còn lại theo lĩnh vực. Id phòng trong `PHONG_BAN` (`linhvuc.js`) và `DEPT_ROW` (`leaders-dom.js`) phải khớp nhau. Ở đơn vị: Điện lực/Xí nghiệp/Trung tâm chọn người đứng đầu.
 - "Số…" và "Sổ…" trong tên sổ là tên thật trên D-Office, không phải lỗi chính tả. Không tự sửa.
 - `__BEST__:<tên gốc>|<từ bắt buộc>` và `__ONLY__` trong danh sách ứng viên là cú pháp đặc biệt, do `pageFill` xử lý.
 

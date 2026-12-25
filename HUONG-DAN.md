@@ -1,4 +1,4 @@
-# KHPC AI Document Assistant v2.3.0 — Hướng dẫn sử dụng
+# KHPC AI Document Assistant v2.3.1 — Hướng dẫn sử dụng
 
 Extension đọc văn bản đến đang mở trên D-Office và **tự điền sẵn** thông tin vào form *Văn bản đến qua mạng*.
 Không cần cấu hình: extension tự tìm các ô trên form theo tên nhãn, tự phân tích nội dung văn bản (không cần AI).
@@ -40,7 +40,8 @@ Cách chọn lãnh đạo Chủ trì (bản 2.0) — Extension tự nhận cấp
 | Văn bản đến | Chủ trì |
 |---|---|
 | Văn bản **Đảng** (mọi nơi gửi) | CTHĐQT Nguyễn Cao Ký — không thay đổi |
-| **Bên ngoài**: nơi gửi không phải Điện lực, Xí nghiệp, Trung tâm trực thuộc Công ty | **TGĐ Nguyễn Hải Đức**, mọi lĩnh vực, kể cả văn bản HĐQT – cổ đông và Công đoàn cấp trên |
+| **Bên ngoài**, *Kính gửi: Hội đồng quản trị* / Chủ tịch HĐQT (bản 2.3.1) | CTHĐQT Nguyễn Cao Ký |
+| **Bên ngoài** còn lại: nơi gửi không phải Điện lực, Xí nghiệp, Trung tâm trực thuộc Công ty | **TGĐ Nguyễn Hải Đức**, mọi lĩnh vực, kể cả Công đoàn cấp trên, và văn bản về cổ đông hoặc gửi Người đại diện phần vốn nếu không kính gửi HĐQT |
 | **Nội bộ** (Điện lực, Xí nghiệp, Trung tâm trực thuộc gửi), *Kính gửi: Tổng giám đốc* | **TGĐ Nguyễn Hải Đức** |
 | **Nội bộ**, *Kính gửi* đích danh **một** phòng | **Phòng đó** (bảng dưới), không chọn Phối hợp / Xem để biết |
 | **Nội bộ**, *Kính gửi* **nhiều nơi**, Công ty nói chung, hoặc không đọc được nơi nhận | Theo **lĩnh vực** (bảng phân công phía dưới) |
