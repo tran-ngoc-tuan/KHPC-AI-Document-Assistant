@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "KHPC AI Document Assistant",
   "short_name": "KHPC AI Doc",
-  "version": "2.2.11",
+  "version": "2.2.12",
   "description": "Hỗ trợ Văn thư KHPC trên D-Office: tiếp nhận, phân phối văn bản đến và cấp số văn bản đi — AI điền sẵn, cán bộ kiểm tra rồi tự bấm.",
   "permissions": [
     "storage",

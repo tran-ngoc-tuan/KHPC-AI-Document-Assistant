@@ -263,7 +263,7 @@
     html += 'Văn thư kiểm tra rồi bấm <b>Cấp số</b>.';
     if (res.problems?.length || !rd.ok) html += CP_BTN;
     toast(html, res.problems?.length || res.checks?.length || !rd.ok || !res.confirm?.ok ? 'warn' : 'ok');
-    diagButton(res.diag || res);
+    diagButton(res.diag || { ver: chrome.runtime.getManifest().version }); // không chép cả res: có trích yếu, lãnh đạo ký
   }
   function markedText(k) {
     const e = document.querySelector(`[data-khpc-capso="${k}"]`);

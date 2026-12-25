@@ -1,4 +1,4 @@
-# KHPC AI Document Assistant v2.2.11 — Hướng dẫn sử dụng
+# KHPC AI Document Assistant v2.2.12 — Hướng dẫn sử dụng
 
 Extension đọc văn bản đến đang mở trên D-Office và **tự điền sẵn** thông tin vào form *Văn bản đến qua mạng*.
 Không cần cấu hình: extension tự tìm các ô trên form theo tên nhãn, tự phân tích nội dung văn bản (không cần AI).
@@ -81,7 +81,7 @@ Vào **Danh sách văn bản chờ cấp số**. Cuối mỗi dòng, ở cột *
    - Văn bản ghi Khẩn / Hỏa tốc / Mật; D-Office chưa sinh Số đi.
 4. Extension **tự tích ô "Xác nhận gửi đơn vị"** (viền vàng), rồi làm nổi bật nút **Cấp số**. Văn thư kiểm tra, sửa nếu cần (bỏ tích nếu không gửi đơn vị), rồi **tự bấm Cấp số**. Extension **không bao giờ tự bấm Cấp số**. Cấp số xong, danh sách tự làm mới.
 
-Nếu Sổ / Loại văn bản chưa được chọn, hoặc thông báo ghi *Chưa đọc được nội dung văn bản*: bấm **📋 Sao chép thông tin chẩn đoán** trong thông báo → dán (Ctrl+V) gửi Phòng VTCNTT để chỉnh.
+Nếu Sổ / Loại văn bản chưa được chọn, hoặc thông báo ghi *Chưa đọc được nội dung văn bản*: bấm **📋 Sao chép thông tin chẩn đoán** trong thông báo → dán (Ctrl+V) gửi Phòng VTCNTT để chỉnh. Từ bản 2.2.12, thông tin này chỉ gồm lựa chọn ở các ô Loại công tác / Sổ / Loại văn bản / Độ mật / Độ khẩn và cấu trúc form; **không** chép trích yếu, lãnh đạo ký, số ký hiệu hay tên file đính kèm.
 
 **Cách nhận diện đơn vị ban hành** (bản 1.9.3) — chỉ xét người ký, tên đơn vị ở đầu văn bản và ký hiệu; **không dò trong nội dung**:
 1. **Người ký** (khối chữ ký cạnh "Nơi nhận"): *Tổng giám đốc* (kể cả KT./TL./Q. Tổng giám đốc) → văn bản **Công ty**, công tác chuyên môn — dù nội dung có nhắc Đảng, HĐQT. *TM. Hội đồng quản trị / Chủ tịch* hoặc *TM. Nhóm người đại diện vốn của EVNCPC / Người đại diện phụ trách chung* → HĐQT (văn bản thường → *Sổ công văn đi HĐQT / Công văn HĐQT*; QUYẾT ĐỊNH → *Quyết định HĐQT*); *Ban kiểm soát* → BKS; *Đảng ủy / Bí thư* → Công tác đảng; *Công đoàn* → Công tác Công đoàn.

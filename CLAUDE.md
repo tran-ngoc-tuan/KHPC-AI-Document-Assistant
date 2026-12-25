@@ -23,7 +23,7 @@ JavaScript thuần: không có bước build, `package.json`, dependency hay b�
    - Mọi lời gọi AI phải đi qua `callAI` trong `background.js`: `checkAiEndpoint` → kiểm tra quyền → `SAFE_FETCH` (không cookie, không Referer, `redirect: 'error'`). Không nới lỏng các bước này.
    - Không thêm dịch vụ AI công cộng vào `EXTRA_AI_HOSTS`. Không thêm telemetry, CDN hay script từ xa.
    - `pageFetchPdf` chỉ tải file cùng nguồn, `blob:` hoặc `https://*.cpc.vn`.
-   - Thông tin chẩn đoán không được chứa nội dung văn bản, trích yếu hay người ký. **Tồn tại:** `diag` của `runCapSo` còn kèm `before`/`after` (có trích yếu, lãnh đạo ký), chưa đúng nguyên tắc này.
+   - Thông tin chẩn đoán không được chứa nội dung văn bản, trích yếu hay người ký. Chẩn đoán cấp số phải đi qua `capsoDiag` (`lib/capso.js`): chỉ ô trong `DIAG_FIELDS` được chép giá trị.
 3. **Mặc định không dùng AI** (`mode: 'rules'`). Tính năng mới phải chạy được khi không có máy chủ AI. Phân phối và cấp số hiện chỉ dùng quy tắc.
 4. **Không ghi đè dữ liệu văn thư đã nhập** khi tiếp nhận (`overwriteExisting: false`). Không chắc thì để trống hoặc cảnh báo, không đoán.
 5. **Không đưa văn bản thật, API key hay file cấu hình đã xuất vào repo.** Dữ liệu trong `demo/` phải là hư cấu.
