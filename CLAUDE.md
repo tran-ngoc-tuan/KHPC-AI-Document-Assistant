@@ -78,7 +78,7 @@ Dữ liệu lưu trong `chrome.storage.local`: `khpc_ai_doc_settings` (cấu hì
 - Số ký hiệu được xét trước tiên: `…/CĐKHPC`, `…/CĐĐMT` là Công đoàn; `…/CĐ-EVNCPC` là **Công điện** (chuyên môn); `…/ĐU` là Đảng.
 - Đã có số ký hiệu thì **không dò nội dung** để xác định Đảng/Công đoàn.
 - Cấp số: đơn vị ban hành xác định theo khối chữ ký, tên đơn vị đầu văn bản và ký hiệu, không theo nội dung.
-- Phân phối: cấp Công ty chọn theo lĩnh vực; Điện lực/Xí nghiệp/Trung tâm chọn người đứng đầu.
+- Phân phối ở cấp Công ty: nơi gửi bên ngoài → TGĐ (Đảng → CTHĐQT); nội bộ (Điện lực/Xí nghiệp/Trung tâm gửi, xem `senderKind`) kính gửi đúng một phòng → phòng đó, còn lại theo lĩnh vực. Id phòng trong `PHONG_BAN` (`linhvuc.js`) và `DEPT_ROW` (`leaders-dom.js`) phải khớp nhau. Ở đơn vị: Điện lực/Xí nghiệp/Trung tâm chọn người đứng đầu.
 - "Số…" và "Sổ…" trong tên sổ là tên thật trên D-Office, không phải lỗi chính tả. Không tự sửa.
 - `__BEST__:<tên gốc>|<từ bắt buộc>` và `__ONLY__` trong danh sách ứng viên là cú pháp đặc biệt, do `pageFill` xử lý.
 
@@ -109,6 +109,7 @@ Thử giao diện trên trang mô phỏng:
 |---|---|
 | `mo-phong-doffice.html` | Tiếp nhận, tài khoản Công ty |
 | `mo-phong-den-ssn.html` | Tiếp nhận ở đơn vị (`?acct=cty`: tài khoản Công ty) |
+| `mo-phong-phanphoi-cty.html` | Phân phối ở Công ty: bên ngoài, nội bộ, kính gửi phòng (`?dong`, `&tog=svg`, `&tog=text`, `?thieu`) |
 | `mo-phong-phanphoi.html` | Phân phối ở Điện lực |
 | `mo-phong-phanphoi-xn.html` | Phân phối ở Xí nghiệp (`?dong`, `&tog=svg`, `&tog=text`, `&nhieu`) |
 | `mo-phong-capso.html` | Cấp số, 8 văn bản mẫu |

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>[MÔ PHỎNG] D-Office — Phân phối văn bản (Công ty)</title>
+<style>
+  body { font: 14px "Segoe UI", Arial, sans-serif; margin: 0; background: #eef1f5; color: #1f2933; }
+  .bar { background: #1a3f8f; color: #fff; padding: 8px 14px; font-weight: 600; } .bar small { font-weight: normal; opacity: .85; }
+  .page { padding: 14px; } table.list { width: 100%; border-collapse: collapse; background: #fff; }
+  table.list th, table.list td { border: 1px solid #dde3ea; padding: 7px; text-align: left; } table.list th { background: #f4f6f9; }
+  .mask { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; }
+  .modal { position: fixed; inset: 30px 220px; background: #fff; border-radius: 10px; padding: 18px 24px; overflow: auto; }
+  .tree { width: 100%; border-collapse: collapse; } .tree td, .tree th { padding: 8px 10px; border-bottom: 1px solid #eef0f3; }
+  .tree th { text-align: center; color: #1a3f8f; } .tree td.c { text-align: center; width: 110px; } .grp td { background: #f6f7f9; font-weight: 600; color: #1a3f8f; }
+  .sub td:first-child { padding-left: 40px; }
+  .btn { background: #4f46e5; color: #fff; border: 0; padding: 9px 20px; border-radius: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="bar">D-Office — tài khoản Văn thư Công ty <small>(TRANG MÔ PHỎNG — văn bản là hư cấu; tên lãnh đạo theo bảng phân công đã cài sẵn)</small></div>
+<div class="page">
+  <h2 style="margin:0 0 10px;font-size:22px">Văn bản đến chưa chuyển</h2>
+  <table class="list">
+    <thead><tr><th>Ký hiệu</th><th>Trích yếu</th><th>Nơi gửi</th><th>Kết quả đúng</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="msg" style="color:#2e7d32;margin-top:10px"></div>
+</div>
+<div class="mask" id="mask"><div class="modal">
+  <h3 style="color:#1e88e5;margin-top:0">Chuyển văn bản</h3>
+  <table class="tree" style="table-layout:fixed"><colgroup><col><col style="width:110px"><col style="width:110px"><col style="width:110px"></colgroup><thead><tr><th style="text-align:left">Phòng ban thực hiện</th><th>Chủ trì</th><th>Phối hợp</th><th>Xem để biết</th></tr></thead></table>
+  <div id="vp" style="height:300px;overflow:auto;position:relative"><div id="spacer"><table class="tree" style="position:absolute;left:0;right:0;table-layout:fixed"><colgroup><col><col style="width:110px"><col style="width:110px"><col style="width:110px"></colgroup><tbody id="tree"></tbody></table></div></div>
+  <div class="textLayer" id="doc" style="margin-top:12px;padding:10px;border:1px dashed #b0bac5;background:#fafbfc;font-size:12px"></div>
+  <p style="text-align:right"><button class="btn" id="btnChuyen">Chuyển</button></p>
+</div></div>
+<script>
+// kg: phần "Kính gửi" trong văn bản; dv: đơn vị ban hành nội bộ (trống: cơ quan ngoài); mong: kết quả đúng
+const ROWS = [
+  { kh: '7861/EVNCPC-KT', ty: 'V/v sửa chữa lớn máy biến áp 110kV', ng: 'Tổng công ty Điện lực miền Trung', kg: ['Các Công ty Điện lực'], mong: 'TGĐ (bên ngoài)' },
+  { kh: '45-CV/ĐU', ty: 'V/v tổ chức sinh hoạt chi bộ chuyên đề', ng: 'Đảng ủy Tổng công ty Điện lực miền Trung', kg: ['Các Đảng bộ trực thuộc'], mong: 'CTHĐQT (Đảng)' },
+  { kh: '101/ĐLA-KT', ty: 'V/v sửa chữa máy biến áp', ng: 'Điện lực A', dv: 'ĐIỆN LỰC A', kg: ['Công ty Cổ phần Điện lực Khánh Hòa'], mong: 'PTGĐ kỹ thuật (theo lĩnh vực)' },
+  { kh: '102/ĐLA-TH', ty: 'V/v bổ sung nhân sự', ng: 'Điện lực A', dv: 'ĐIỆN LỰC A', kg: ['Tổng giám đốc Công ty CP Điện lực Khánh Hòa'], mong: 'TGĐ' },
+  { kh: '103/ĐLA-KT', ty: 'V/v đường truyền trạm biến áp', ng: 'Điện lực A', dv: 'ĐIỆN LỰC A', kg: ['Phòng Viễn thông và Công nghệ thông tin Công ty.'], mong: 'Phòng Viễn thông và CNTT' },
+  { kh: '104/ĐLA-TH', ty: 'V/v tổ chức hội thao', ng: 'Điện lực A', dv: 'ĐIỆN LỰC A', kg: ['Ban Chấp hành Công đoàn Công ty'], mong: 'CÔNG ĐOÀN CÔNG TY' },
+  { kh: '105/ĐLA-KD', ty: 'V/v thay công tơ khách hàng', ng: 'Điện lực A', dv: 'ĐIỆN LỰC A', kg: ['- Phòng Kinh doanh Công ty;', '- Phòng Kỹ thuật Công ty.'], mong: 'PTGĐ kinh doanh (nhiều nơi nhận)' },
+];
+const TREE = [
+  ['grp', 'Khối lãnh đạo'], ['sub', 'CTHĐQT Nguyễn Cao Ký'], ['sub', 'TGĐ Nguyễn Hải Đức'], ['sub', 'PTGĐ Nguyễn Tấn Lực'], ['sub', 'PTGĐ Nguyễn Đặng Thanh Lợi'], ['sub', 'PTGĐ Nguyễn Chí Diễu'],
+  ['grp', 'Khối phòng ban'], ...['Người phụ trách quản trị công ty', 'Ban Kiểm Soát Công Ty', 'Tổ tổng hợp trực thuộc HĐQT', 'CÔNG ĐOÀN CÔNG TY', 'Văn phòng', 'Phòng Kế hoạch',
+    'Phòng Tổ chức và Nhân sự', 'Phòng Kỹ thuật', 'Phòng Tài chính Kế toán', 'Phòng Quản lý Đầu tư', 'Phòng Điều độ', 'Phòng Kinh doanh', 'Phòng Viễn thông và Công Nghệ Thông Tin',
+    'Phòng Pháp chế', 'Phòng An toàn', 'Ban Quản lý dự án'].map((t) => ['sub', t]),
+];
+if (new URLSearchParams(location.search).has('thieu')) TREE.splice(TREE.findIndex((x) => x[1].startsWith('Phòng Viễn thông')), 1); // form thiếu dòng phòng
+const $ = (id) => document.getElementById(id);
+ROWS.forEach((r, i) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><a style="color:#1565c0;cursor:pointer">${r.kh}</a></td><td>${r.ty}</td><td>${r.ng}</td><td>${r.mong}</td>`;
+  tr.querySelector('a').onclick = () => open(i); $('rows').appendChild(tr);
+});
+let cur = 0;
+// ?dong: nhóm Khối phòng ban thu gọn; ?tog=svg|text|char: kiểu nút sổ nhóm; ?thieu: form không có dòng Phòng Viễn thông và CNTT
+const Q = new URLSearchParams(location.search), TOG = Q.get('tog') || 'char';
+const ROWH = 40; let state = [], collapsed = { 'Khối phòng ban': Q.has('dong') };
+function visibleItems() { const out = []; let grp = ''; TREE.forEach(([k, t], i) => { if (k === 'grp') grp = t; if (k === 'grp' || !collapsed[grp]) out.push(i); }); return out; }
+function render() {
+  // chỉ vẽ các dòng đang nằm trong khung nhìn (giống danh sách cuộn "ảo")
+  const items = visibleItems(); const vp = $('vp');
+  $('spacer').style.height = (items.length * ROWH) + 'px';
+  const first = Math.max(0, Math.floor(vp.scrollTop / ROWH) - 1), last = Math.min(items.length, Math.ceil((vp.scrollTop + vp.clientHeight) / ROWH) + 1);
+  const tb = $('tree'); tb.parentElement.style.top = (first * ROWH) + 'px';
+  tb.innerHTML = items.slice(first, last).map((i) => { const [k, t] = TREE[i]; const st = state[i];
+    return `<tr class="${k}" data-i="${i}" style="height:${ROWH}px"><td class="${k === 'grp' && TOG === 'text' ? 'gname' : ''}" style="${k === 'grp' && TOG === 'text' ? 'cursor:pointer' : ''}">${k === 'grp' ? (TOG === 'svg' ? `<span class="tog" style="cursor:pointer;display:inline-block;width:16px"><svg viewBox="0 0 10 10" width="12" height="12" style="transform:rotate(${collapsed[t] ? -90 : 0}deg)"><path d="M1 3 L5 7 L9 3" stroke="#333" fill="none"/></svg></span> ` : TOG === 'char' ? `<span class="tog" style="cursor:pointer">${collapsed[t] ? '›' : '⌄'}</span> ` : '') : ''}${t}</td><td class="c"><input type="radio" name="chutri" ${st.c ? 'checked' : ''}></td><td class="c"><input type="checkbox" ${st.p ? 'checked' : ''}></td><td class="c"><input type="checkbox" ${st.x ? 'checked' : ''}></td></tr>`; }).join('');
+  tb.querySelectorAll('tr').forEach((tr) => { const i = +tr.dataset.i; const [r, p, x] = tr.querySelectorAll('input');
+    r.onchange = () => { state.forEach((o) => { o.c = false; }); state[i].c = true; }; p.onchange = () => { state[i].p = p.checked; }; x.onchange = () => { state[i].x = x.checked; };
+    const tg = tr.querySelector('.tog') || tr.querySelector('.gname'); if (tg) tg.onclick = () => { collapsed[TREE[i][1]] = !collapsed[TREE[i][1]]; render(); }; });
+}
+function open(i) {
+  cur = i; state = TREE.map(() => ({ c: false, p: false, x: false })); state[2].c = true; // D-Office chọn sẵn Chủ trì là TGĐ
+  showDoc(ROWS[i]);
+  window.__grpRadio = () => state[TREE.findIndex((x) => x[1] === 'Khối phòng ban')].c;
+  $('mask').style.display = 'block'; $('vp').scrollTop = 0; render(); $('vp').onscroll = render;
+}
+// "Văn bản" mô phỏng: lớp chữ của trình xem (Extension đọc dự phòng khi không có file PDF, chờ khoảng 20 giây)
+function showDoc(r) {
+  const L = r.dv ? ['CÔNG TY CỔ PHẦN', 'ĐIỆN LỰC KHÁNH HÒA', r.dv] : [r.ng.toUpperCase()];
+  L.push('Số: ' + r.kh, 'Khánh Hòa, ngày 10 tháng 12 năm 2026', r.ty, ...(r.kg.length > 1 ? ['Kính gửi:', ...r.kg] : ['Kính gửi: ' + r.kg[0]]),
+    'Căn cứ kế hoạch công tác năm 2026, đơn vị báo cáo nội dung như trích yếu để xem xét, giải quyết theo quy định.', 'Nơi nhận:', '- Như trên;', '- Lưu: VT.');
+  $('doc').innerHTML = L.map((x) => '<div><span>' + x + '</span></div>').join('');
+}
+window.__state = () => TREE.map(([k, t], i) => { const o = state[i]; const f = [o.c ? 'CHỦ TRÌ' : '', o.p ? 'phối hợp' : '', o.x ? 'xem' : ''].filter(Boolean).join('+'); return f ? t + ' → ' + f : ''; }).filter(Boolean).join(' ; ');
+$('btnChuyen').onclick = () => { $('mask').style.display = 'none'; $('msg').textContent = 'Đã chuyển (mô phỏng)'; };
+</script>
+</body>
+</html>

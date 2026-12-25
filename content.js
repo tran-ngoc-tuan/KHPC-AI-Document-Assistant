@@ -357,6 +357,7 @@
   const SOURCE = {
     phancong: 'theo Quy định phân công nhiệm vụ trong Ban TGĐ, KTT',
     manual: 'theo bảng phân công khai báo trong Cấu hình',
+    ngoai: 'văn bản từ bên ngoài → TGĐ', kinhgui_tgd: '→ TGĐ', org_phong: '→ phòng được kính gửi đích danh',
     chair: '→ CTHĐQT', org_dang: '→ Phòng ban Chi bộ', org_congdoan: '→ Phòng ban Công đoàn', kinhgui: '— văn bản kính gửi đích danh lãnh đạo này', general: 'văn bản chung, không rõ lĩnh vực cụ thể → TGĐ',
     first_deputy: 'đơn vị khuyết cấp trưởng → cấp phó đầu tiên trong danh sách',
     role: 'văn bản HĐQT / cổ đông → Chủ tịch HĐQT', party: 'văn bản công tác Đảng / Đảng ủy → CTHĐQT',
@@ -382,7 +383,7 @@
     }
     const p = res.plan || {};
     let html = `<b>${esc(res.kyHieu)}</b>${res.trichYeu ? ' — ' + esc(res.trichYeu.slice(0, 140)) : ''}`;
-    if (res.level === 'company') html += `<br>Lĩnh vực: <b>${esc(res.lvName)}</b>`;
+    if (res.level === 'company') html += (res.sender ? `<br>Đơn vị gửi: <b>${res.sender === 'noibo' ? 'nội bộ (Điện lực / Xí nghiệp / Trung tâm)' : 'bên ngoài'}</b>` : '') + `<br>Lĩnh vực: <b>${esc(res.lvName)}</b>`;
     else html += p.org ? `<br>Cấp đơn vị (ĐL / XN / TT): <b>${esc(res.basis || '')}</b>` : `<br>Cấp đơn vị (ĐL / XN / TT): chọn người đứng đầu`;
     html += p.org && p.org.col === 'chuTri' ? `<ul><li>Chủ trì: <b>${esc(p.org.name)}</b></li>` : `<ul><li>Chủ trì: <b>${esc(p.chuTri || '—')}</b></li>`;
     if (p.org && p.org.col === 'phoiHop') html += `<li>Phối hợp: <b>${esc(p.org.name)}</b></li>`;
@@ -432,7 +433,7 @@
       }
       // Phân phối: ghi nhớ lãnh đạo văn thư đã chọn (đọc ngay khi bấm, trước khi form đóng)
       if (page.id === 'phanphoi' && res?.lv && self.KHPC_LEADERS) {
-        try { const sel = self.KHPC_LEADERS.selection(); if (sel) chrome.runtime.sendMessage({ type: 'KHPC_LEARN', lv: res.lv, sel }); } catch (_) {}
+        try { const sel = self.KHPC_LEADERS.selection(); if (sel) chrome.runtime.sendMessage({ type: 'KHPC_LEARN', lv: res.learnKey || res.lv, sel }); } catch (_) {}
       }
       // chờ D-Office xử lý xong: form đóng lại
       const closed = await waitFor(() => !document.contains(btn) || !vis(btn) || !formOpen(page), 15000);

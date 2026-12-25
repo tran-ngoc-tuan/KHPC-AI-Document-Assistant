@@ -1,4 +1,4 @@
-# KHPC AI Document Assistant v2.2.12 — Hướng dẫn sử dụng
+# KHPC AI Document Assistant v2.3.0 — Hướng dẫn sử dụng
 
 Extension đọc văn bản đến đang mở trên D-Office và **tự điền sẵn** thông tin vào form *Văn bản đến qua mạng*.
 Không cần cấu hình: extension tự tìm các ô trên form theo tên nhãn, tự phân tích nội dung văn bản (không cần AI).
@@ -30,12 +30,45 @@ Cách cũ vẫn dùng được: mở văn bản → bấm biểu tượng Extens
 ## Phân phối văn bản (nút ✦ AI phân phối)
 Ở menu **Phân phối văn bản** (danh sách *Văn bản đến chưa chuyển*), cuối mỗi dòng (cột **Nơi gửi**) có nút **✦ AI phân phối** (màu tím – xanh).
 1. Bấm nút → Extension mở văn bản, đọc file PDF, xác định **lĩnh vực** (Kỹ thuật – Vận hành, Kinh doanh, Đầu tư – Xây dựng, Tài chính, Tổ chức – Nhân sự, An toàn – PCTT, CNTT, Pháp chế – Thanh tra, Đảng, Đoàn thể, HĐQT, Tổng hợp).
-2. Extension **chọn sẵn lãnh đạo** trong *Khối lãnh đạo* (Chủ trì / Phối hợp / Xem để biết) và **làm sáng nút Chuyển**. Góc trái dưới hiện lĩnh vực và lãnh đạo được đề xuất.
+2. Extension **chọn sẵn lãnh đạo** trong *Khối lãnh đạo*, hoặc phòng trong *Khối phòng ban* (Chủ trì / Phối hợp / Xem để biết) và **làm sáng nút Chuyển**. Góc trái dưới hiện lĩnh vực và lãnh đạo được đề xuất.
 3. Văn thư kiểm tra, đổi lãnh đạo nếu cần rồi **tự bấm Chuyển**. Chuyển xong, danh sách tự làm mới.
 
 Cách chọn lãnh đạo Chủ trì (bản 2.0) — Extension tự nhận cấp theo danh sách lãnh đạo của tài khoản đang đăng nhập:
 
-**Cơ quan Công ty** (danh sách có CTHĐQT / TGĐ / PTGĐ) — chọn theo **lĩnh vực chủ trì**, căn cứ *Quy định phân công nhiệm vụ, trách nhiệm và quyền hạn trong Ban TGĐ, KTT* (hiệu lực 01/9/2026), đã cài sẵn:
+**Cơ quan Công ty** (danh sách có CTHĐQT / TGĐ / PTGĐ) — từ bản 2.3.0, xét **đơn vị gửi** trước:
+
+| Văn bản đến | Chủ trì |
+|---|---|
+| Văn bản **Đảng** (mọi nơi gửi) | CTHĐQT Nguyễn Cao Ký — không thay đổi |
+| **Bên ngoài**: nơi gửi không phải Điện lực, Xí nghiệp, Trung tâm trực thuộc Công ty | **TGĐ Nguyễn Hải Đức**, mọi lĩnh vực, kể cả văn bản HĐQT – cổ đông và Công đoàn cấp trên |
+| **Nội bộ** (Điện lực, Xí nghiệp, Trung tâm trực thuộc gửi), *Kính gửi: Tổng giám đốc* | **TGĐ Nguyễn Hải Đức** |
+| **Nội bộ**, *Kính gửi* đích danh **một** phòng | **Phòng đó** (bảng dưới), không chọn Phối hợp / Xem để biết |
+| **Nội bộ**, *Kính gửi* **nhiều nơi**, Công ty nói chung, hoặc không đọc được nơi nhận | Theo **lĩnh vực** (bảng phân công phía dưới) |
+
+| Kính gửi | Phòng chủ trì trên form |
+|---|---|
+| Ban Chấp hành / Ban Thường vụ (BTV) Công đoàn Công ty | CÔNG ĐOÀN CÔNG TY |
+| Phòng Điều độ | Phòng Điều độ |
+| Phòng Tổ chức - Nhân sự | Phòng Tổ chức và Nhân sự |
+| Phòng Kinh doanh | Phòng Kinh doanh |
+| Phòng Tài chính Kế toán | Phòng Tài chính Kế toán |
+| Phòng Viễn thông và Công nghệ thông tin | Phòng Viễn thông và Công Nghệ Thông Tin |
+| Phòng Kỹ thuật | Phòng Kỹ thuật |
+| Phòng An toàn | Phòng An toàn |
+| Văn phòng Công ty | Văn phòng |
+| Phòng Kế hoạch | Phòng Kế hoạch |
+| Phòng Quản lý đầu tư | Phòng Quản lý Đầu tư |
+| Phòng Pháp chế | Phòng Pháp chế |
+| Ban Quản lý dự án | Ban Quản lý dự án |
+
+- Thông báo góc trái dưới ghi rõ đơn vị gửi là **nội bộ** hay **bên ngoài** để văn thư đối chiếu.
+- "Trung tâm …" / "Xí nghiệp …" của cơ quan khác (VD Trung tâm Y tế, Trung tâm Điều độ HTĐ miền Trung) là bên ngoài: Extension xét dòng tên Công ty ở đầu văn bản.
+- Không thấy dòng phòng trên form → chọn lãnh đạo theo lĩnh vực và báo trong thông báo.
+- Văn bản scan (không có lớp chữ) không đọc được *Kính gửi* → văn bản nội bộ được phân phối theo lĩnh vực.
+- Phối hợp / Xem để biết của văn bản bên ngoài được ghi nhớ riêng, không lẫn với văn bản nội bộ.
+- Thử: `demo/mo-phong-phanphoi-cty.html`.
+
+**Văn bản nội bộ theo lĩnh vực** — căn cứ *Quy định phân công nhiệm vụ, trách nhiệm và quyền hạn trong Ban TGĐ, KTT* (hiệu lực 01/9/2026), đã cài sẵn:
 
 | Lĩnh vực của văn bản | Chủ trì | Căn cứ |
 |---|---|---|
@@ -46,7 +79,7 @@ Cách chọn lãnh đạo Chủ trì (bản 2.0) — Extension tự nhận cấp
 | **Công tác Đảng**; **HĐQT – Cổ đông** (trích yếu nói về HĐQT/cổ đông, hoặc *Kính gửi: Hội đồng quản trị*); **Kính gửi: Người đại diện phần vốn** | CTHĐQT Nguyễn Cao Ký | ưu tiên cao nhất |
 | **Văn bản chung chung**: không rõ lĩnh vực, chỉ mang tính tổng hợp – hành chính, trích yếu không nêu lĩnh vực, hoặc liên quan nhiều lĩnh vực của các PTGĐ khác nhau | TGĐ Nguyễn Hải Đức | — |
 
-Thứ tự xét (bản 2.2.4): **(0) Kính gửi đích danh** — văn bản ghi *Kính gửi* một lãnh đạo bằng **họ tên** (VD "Kính gửi: Phó Tổng giám đốc Nguyễn Đặng Thanh Lợi") → chính lãnh đạo đó chủ trì (chỉ ghi chức danh như "Kính gửi: Tổng giám đốc Công ty" thì vẫn xét theo lĩnh vực); (1) Đảng / HĐQT / Người đại diện phần vốn → CTHĐQT; (2) văn bản chung chung → TGĐ; (3) lĩnh vực cụ thể → lãnh đạo chủ trì theo bảng trên. Văn bản Đảng được nhận theo đơn vị ban hành, số ký hiệu và trích yếu — văn bản chuyên môn chỉ nhắc "đảng viên" trong nội dung không bị tính là văn bản Đảng.
+Thứ tự xét với văn bản nội bộ không kính gửi riêng TGĐ hoặc một phòng: **(0) Kính gửi đích danh** — văn bản ghi *Kính gửi* một lãnh đạo bằng **họ tên** (VD "Kính gửi: Phó Tổng giám đốc Nguyễn Đặng Thanh Lợi") → chính lãnh đạo đó chủ trì; (1) Đảng / HĐQT / Người đại diện phần vốn → CTHĐQT; (2) văn bản chung chung → TGĐ; (3) lĩnh vực cụ thể → lãnh đạo chủ trì theo bảng trên. Văn bản Đảng được nhận theo đơn vị ban hành, số ký hiệu và trích yếu — văn bản chuyên môn chỉ nhắc "đảng viên" trong nội dung không bị tính là văn bản Đảng.
 
 Văn bản chỉ được coi là *liên quan nhiều lĩnh vực* (→ TGĐ) khi **trích yếu** nêu các lĩnh vực đó ngang nhau. Ví dụ "hoán chuyển MBA … dự án JCM" là văn bản **Kỹ thuật** (chữ "dự án" chỉ là tên nguồn gốc thiết bị), không phải Đầu tư. Từ khóa Kỹ thuật có thêm: MBA, máy biến áp, quá tải, đại tu, hoán chuyển, nâng công suất.
 
